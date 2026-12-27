@@ -30,4 +30,3 @@ Try asking, "Import this product URL into my Enad app. Show me what will change 
 Email [support@enad.io](mailto:support@enad.io) for help with Enad.
 
 Licensed under [Apache 2.0](LICENSE).
-Public Agent Skills for Enad

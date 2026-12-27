@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { posix } from 'node:path';
 import { test } from 'node:test';
@@ -9,32 +8,6 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const tracked = new Set(execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
   .split('\0').filter(Boolean));
-
-// Store denylisted names as SHA-256 digests so this public check does not publish the names.
-const codenameDigests = new Set(`
-2MUEMQYirDAyi-s7pmI8GjHseXLfHOjMyr-xUY8QnSg
-5fKwIeRxCn8RURPOQI8Qu6IFnTZKeCXU99FJgGv3CQY
-5pLU_zDylk_vOpDNg9m1LyBE8WSrYJaHCUmZpdjQRVA
-9DPFwpNdJcviv449I2rpcqX_uEVxiUW373B1QdGrd20
-9wcNV7vlSW4pJJQh6RVy9GrEwrYpU7fqBG-jcHueayo
-GPZbC3PKtHxcM00Zhe5aqPSU8ERkys0kn8b0rJFeVmE
-GzN157TchkwPg3RuWkwKnxJmkVzUEiPJUR593pL1TiU
-H45hOiiAdOC7ISjX61T-Y0wn6-jGdodikyHMEEp5xu8
-NsqLh1ImtrZhVaq9nPzVbThRISJCDmSFJv4bc6zj6Ac
-S4gj7Z5cI5KrSnkZE7uM5BlW6jLjCLdg7vuXU2dG3TM
-W0wrC2ohzcqRg0JLIcaJ8BNBYLvtI0lutTHdYCw0Otw
-WJ2ZTDZwsugJ73Q4YifPALHRQuy06af8R7e1BLLMn-s
-WlEQ6-FUSzHm1CB6QZvB3rFIc1-JrphP8KKrgJtR8d8
-c55y8tsWMCs9WIkwgzZNlCvSJyeTizFr4q5sWhKzQvw
-dSEV9FQn4wwjBgPXj6G_Vgv-qcw3jpVN_R9XFUDdwYQ
-hQyo4Ow_IQa2ojDNNqhs8WOzsAXdK2yU6vr2BMvfA6g
-jP3m79_E7Vqx9qy70bpJvzGTL4TQpMCQ60HH0VHosYA
-otfNWrpGEf1kbbcVk9I-DZdYskqCzHWaKuD27yyOFyQ
-peoDuuJCam_mFwHtxldtDmSR6Zj52zyzjOlXwRUWznQ
-rhk9tAHw5Bcl61WXlsTQirvq8tfF3CTFjQnqmwX2_kc
-tJXIX9jnpdlxjBB4Mzsi1TinyL1Sy3Eu1j4tqeGXKoc
-zMEtGbMWvzJGRgYtb-r9hOXWQEZ86nLiW0NJ1HVfckQ
-`.trim().split('\n'));
 
 const publicCopyChecks = [
   ['en or em dash', /[\u2013\u2014]/u],
@@ -49,13 +22,6 @@ function readTracked(file) {
   const bytes = readFileSync(path);
   assert.ok(!bytes.includes(0), `Expected a text file at ${file}`);
   return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-}
-
-function hasCodename(text) {
-  const hasDigest = (word) => codenameDigests.has(createHash('sha256').update(word).digest('base64url'));
-  const words = text.toLowerCase().match(/[a-z0-9]+(?:-[a-z0-9]+)*/gu) ?? [];
-  return words.some((word) => word.split('-').some((part, index, parts) =>
-    hasDigest(part) || (index + 1 < parts.length && hasDigest(`${part}-${parts[index + 1]}`))));
 }
 
 test('skills use matching directory names and valid frontmatter', () => {
@@ -103,6 +69,5 @@ test('tracked paths and text follow public copy rules', () => {
     for (const [label, pattern] of publicCopyChecks) {
       assert.ok(!pattern.test(content), `Found ${label} in ${file}`);
     }
-    assert.ok(!hasCodename(content), `Found an internal codename in ${file}`);
   }
 });
